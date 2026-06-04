@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JYN Store Streaming - Firebase</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282828;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f3f;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- ─────── TOP BAR / HEADER ─────── -->
+  <header class="bg-[#1a1a1a] border-b border-[#282828] px-6 py-4 flex items-center justify-between z-10">
+    <div class="flex items-center gap-3">
+      <div class="bg-red-600 text-white font-black px-3 py-1 rounded text-lg tracking-wider">
+        JYN
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          JYN Store 
+          <span class="text-xs bg-[#282828] text-gray-400 font-normal px-2 py-0.5 rounded border border-[#3f3f3f]">V2</span>
+        </h1>
+        <p class="text-xs text-gray-400 font-medium">STREAMING MANAGER</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 bg-[#282828] px-3 py-1.5 rounded-full border border-[#3f3f3f]">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-xs font-semibold text-emerald-400 tracking-wide uppercase">En Línea</span>
+      </div>
+      <div class="text-right hidden sm:block">
+        <div id="current-date" class="text-sm font-medium text-gray-300">--/--/----</div>
+        <div id="current-time" class="text-xs text-gray-500 font-mono">00:00:00</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─────── MAIN CONTAINER ─────── -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- ─────── SIDEBAR NAVIGATION ─────── -->
+    <aside class="w-64 bg-[#1a1a1a] border-r border-[#282828] flex flex-col justify-between overflow-y-auto hidden md:flex">
+      <div class="p-4 space-y-6">
+        
+        <!-- General Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">General</span>
+          <nav class="space-y-1">
+            <button onclick="nav('dashboard')" id="btn-nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 text-white bg-red-600 shadow-md">
+              <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+            </button>
+          </nav>
+        </div>
+
+        <!-- Netflix Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">Netflix</span>
+          <nav class="space-y-1">
+            <button onclick="nav('n1')" id="btn-nav-n1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-red-500 text-[10px]"></i> N1 – Perfil 1</span>
+              <span id="badge-n1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('n2')" id="btn-nav-n2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-red-500 text-[10px]"></i> N2 – Perfil 2</span>
+              <span id="badge-n2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('n3')" id="btn-nav-n3" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-red-500 text-[10px]"></i> N3 – Perfil 3</span>
+              <span id="badge-n3" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('n4')" id="btn-nav-n4" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-red-500 text-[10px]"></i> N4 – Perfil 4</span>
+              <span id="badge-n4" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Prime Video Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">Prime Video</span>
+          <nav class="space-y-1">
+            <button onclick="nav('pn1')" id="btn-nav-pn1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-cyan-500 text-[10px]"></i> Prime N1</span>
+              <span id="badge-pn1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('pn2')" id="btn-nav-pn2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-cyan-500 text-[10px]"></i> Prime N2</span>
+              <span id="badge-pn2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Crunchyroll Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">Crunchyroll</span>
+          <nav class="space-y-1">
+            <button onclick="nav('cr1')" id="btn-nav-cr1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-orange-500 text-[10px]"></i> Crunchy N1</span>
+              <span id="badge-cr1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('cr2')" id="btn-nav-cr2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-orange-500 text-[10px]"></i> Crunchy N2</span>
+              <span id="badge-cr2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Disney+ Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">Disney+</span>
+          <nav class="space-y-1">
+            <button onclick="nav('dn1')" id="btn-nav-dn1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-indigo-400 text-[10px]"></i> Disney N1</span>
+              <span id="badge-dn1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('dn2')" id="btn-nav-dn2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-indigo-400 text-[10px]"></i> Disney N2</span>
+              <span id="badge-dn2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- HBO Max Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">HBO Max</span>
+          <nav class="space-y-1">
+            <button onclick="nav('hbo1')" id="btn-nav-hbo1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-purple-500 text-[10px]"></i> HBO N1</span>
+              <span id="badge-hbo1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('hbo2')" id="btn-nav-hbo2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-purple-500 text-[10px]"></i> HBO N2</span>
+              <span id="badge-hbo2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Spotify Category -->
+        <div>
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 block mb-2">Spotify</span>
+          <nav class="space-y-1">
+            <button onclick="nav('sp1')" id="btn-nav-sp1" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-green-500 text-[10px]"></i> Spotify C1</span>
+              <span id="badge-sp1" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('sp2')" id="btn-nav-sp2" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-green-500 text-[10px]"></i> Spotify C2</span>
+              <span id="badge-sp2" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+            <button onclick="nav('sp3')" id="btn-nav-sp3" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group">
+              <span class="flex items-center gap-3"><i class="fa-solid fa-circle w-5 text-center text-green-500 text-[10px]"></i> Spotify C3</span>
+              <span id="badge-sp3" class="text-[10px] px-1.5 py-0.5 rounded bg-[#282828] text-gray-400 group-hover:bg-[#334155]">0/0</span>
+            </button>
+          </nav>
+        </div>
+
+      </div>
+      <div class="p-4 border-t border-[#282828] bg-[#121212] text-center">
+        <p class="text-[11px] text-gray-500 font-medium">Desarrollado con ❤️ para JYN Store</p>
+      </div>
+    </aside>
+
+    <!-- ─────── MAIN CONTENT CONTAINER ─────── -->
+    <main id="main" class="flex-1 overflow-y-auto p-6 space-y-6">
+      <!-- Content Dynamically Injected Here -->
+    </main>
+
+  </div>
+
+  <!-- ─────── FLOATING ACTION BUTTON (MOBILE NAV) ─────── -->
+  <button onclick="toggleMobileMenu()" class="fixed bottom-5 right-5 md:hidden bg-red-600 text-white w-14 h-14 rounded-full shadow-xl z-50 flex items-center justify-center text-xl transition-transform active:scale-95">
+    <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+  </button>
+
+  <!-- MOBILE MENUBAR BACKDROP OVERLAY -->
+  <div id="mobile-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/60 z-30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden"></div>
+  
+  <!-- MOBILE SIDEBAR -->
+  <div id="mobile-menu" class="fixed top-0 left-0 bottom-0 w-72 bg-[#1a1a1a] border-r border-[#282828] z-40 -translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col justify-between overflow-y-auto p-4 space-y-6">
+    <div id="mobile-menu-content" class="space-y-6 pt-14">
+      <!-- Filled programmatically in JS init -->
+    </div>
+  </div>
+
+  <!-- ─────── MODAL FORM (GLOBAL FOR ADD / EDIT) ─────── -->
+  <div id="modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-[#1a1a1a] border border-[#282828] rounded-xl w-full max-w-lg shadow-2xl transform scale-95 transition-transform duration-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-[#282828] bg-[#282828]/20 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-red-500"></i> Agregar Cliente
+        </h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-white transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <!-- Body Forms -->
+      <form id="client-form" onsubmit="saveClient(event)" class="p-6 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="form-id">
+        <input type="hidden" id="form-svc">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Nombre Completo</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3 top-3 text-gray-500 text-sm"></i>
+              <input type="text" id="form-name" required class="w-full bg-[#121212] border border-[#282828] rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-red-500 transition-colors" placeholder="Ej. Juan Pérez">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Teléfono</label>
+            <div class="relative">
+              <i class="fa-solid fa-phone absolute left-3 top-3 text-gray-500 text-sm"></i>
+              <input type="tel" id="form-phone" required class="w-full bg-[#121212] border border-[#282828] rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-red-500 transition-colors" placeholder="3001234567">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Fecha de Inicio</label>
+            <div class="relative">
+              <i class="fa-solid fa-calendar-day absolute left-3 top-3 text-gray-500 text-sm"></i>
+              <input type="date" id="form-start" required class="w-full bg-[#121212] border border-[#282828] rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition-colors">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Fecha de Vencimiento</label>
+            <div class="relative">
+              <i class="fa-solid fa-calendar-xmark absolute left-3 top-3 text-gray-500 text-sm"></i>
+              <input type="date" id="form-end" required class="w-full bg-[#121212] border border-[#282828] rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition-colors">
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#282828]/30 border border-[#282828] rounded-lg space-y-3">
+          <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block border-b border-[#282828] pb-1">Credenciales de Acceso</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Correo Cuenta</label>
+              <input type="email" id="form-acc-email" class="w-full bg-[#121212] border border-[#282828] rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors" placeholder="netflix@jyn.com">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Contraseña</label>
+              <input type="text" id="form-acc-pass" class="w-full bg-[#121212] border border-[#282828] rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors" placeholder="jyn12345">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Perfil Asignado</label>
+              <input type="text" id="form-acc-profile" class="w-full bg-[#121212] border border-[#282828] rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors" placeholder="Perfil 1">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Pin Acceso</label>
+              <input type="text" id="form-acc-pin" class="w-full bg-[#121212] border border-[#282828] rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors" placeholder="0000">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-500 mb-1">Precio Cobrado ($)</label>
+              <input type="number" id="form-price" required class="w-full bg-[#121212] border border-[#282828] rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 transition-colors" placeholder="12000">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Notas u Observaciones adicionales</label>
+          <textarea id="form-notes" rows="2" class="w-full bg-[#121212] border border-[#282828] rounded-lg p-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-red-500 transition-colors resize-none" placeholder="Escribe aquí detalles..."></textarea>
+        </div>
+
+        <!-- Footer Buttons inside form -->
+        <div class="pt-4 border-t border-[#282828] flex items-center justify-end gap-3 bg-[#1a1a1a]">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border border-[#282828] text-gray-300 hover:text-white hover:bg-[#282828] rounded-lg text-sm font-medium transition-colors">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-500 active:scale-[0.98] transition-all">
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─────── TOAST NOTIFICATIONS ─────── -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+
+  <!-- ─────── CORE JAVASCRIPT AND FIREBASE INTEGRATION ─────── -->
+  <script type="module">
+    // --- FIREBASE SDK IMPORTS ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { 
+      getFirestore, collection, doc, setDoc, onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // --- CONFIGURACIÓN DE FIREBASE ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyAs8_X3lUuA0Z3P4-JkJ8X6mO0N2B4V-8o",
+      authDomain: "jynstoress.web.app",
+      projectId: "jynstoress",
+      storageBucket: "jynstoress.appspot.com",
+      messagingSenderId: "594773829102",
+      appId: "1:594773829102:web:a9b8c7d6e5f4g3h2i1j0k9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const docRef = doc(collection(db, "data"), "S");
+
+    const SVCS = [
+      { id: 'n1', n: 'Netflix Perfil 1', c: 'red' },
+      { id: 'n2', n: 'Netflix Perfil 2', c: 'red' },
+      { id: 'n3', n: 'Netflix Perfil 3', c: 'red' },
+      { id: 'n4', n: 'Netflix Perfil 4', c: 'red' },
+      { id: 'pn1', n: 'Prime Video N1', c: 'cyan' },
+      { id: 'pn2', n: 'Prime Video N2', c: 'cyan' },
+      { id: 'cr1', n: 'Crunchyroll N1', c: 'orange' },
+      { id: 'cr2', n: 'Crunchyroll N2', c: 'orange' },
+      { id: 'dn1', n: 'Disney+ N1', c: 'indigo' },
+      { id: 'dn2', n: 'Disney+ N2', c: 'indigo' },
+      { id: 'hbo1', n: 'HBO Max N1', c: 'purple' },
+      { id: 'hbo2', n: 'HBO Max N2', c: 'purple' },
+      { id: 'sp1', n: 'Spotify C1', c: 'green' },
+      { id: 'sp2', n: 'Spotify C2', c: 'green' },
+      { id: 'sp3', n: 'Spotify C3', c: 'green' }
+    ];
+
+    let _msvc = 'dashboard';
+    let _d = {};
+
+    function toast(msg, type='success') {
+      const container = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      const bg = type==='success'?'bg-emerald-600':'bg-red-600';
+      const icon = type==='success'?'fa-circle-check':'fa-circle-exclamation';
+      t.className = `${bg} text-white px-5 py-3 rounded-xl font-medium text-sm flex items-center gap-3 shadow-xl animate-slide-in pointer-events-auto`;
+      t.innerHTML = `<i class="fa-solid ${icon} text-base"></i> <span>${msg}</span>`;
+      container.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(20px)';
+        t.style.transition = 'all 0.3s ease';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    function updateDate() {
+      const now = new Date();
+      const dOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('current-date').innerText = now.toLocaleDateString('es-ES', dOptions);
+      document.getElementById('current-time').innerText = now.toLocaleTimeString('es-ES');
+    }
+
+    function daysLeft(endStr) {
+      const diff = new Date(endStr) - new Date();
+      return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function buildPages() {
+      const main = document.getElementById('main');
+      if(!main) return;
+      
+      let html = '';
+
+      // DASHBOARD
+      html += `
+      <section id="pane-dashboard" class="${_msvc==='dashboard'?'':'hidden'} space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">🟢 Vista General</h2>
+            <p class="text-xs text-gray-400">Estado de cuentas y clientes generales en JYN Store</p>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="dash-cards-grid"></div>
+      </section>
+      `;
+
+      // SERVICIOS INDIVIDUALES
+      SVCS.forEach(sv => {
+        html += `
+        <section id="pane-${sv.id}" class="${_msvc===sv.id?'':'hidden'} space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#1a1a1a] p-4 rounded-xl border border-[#282828]">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-${sv.c}-500"></span>
+                <h2 class="text-xl font-bold text-white tracking-tight">${sv.n}</h2>
+              </div>
+              <p class="text-xs text-gray-400">Listado de perfiles, vencimientos y accesos</p>
+            </div>
+            
+            <div class="flex items-center gap-3 self-end sm:self-auto">
+              <div class="flex items-center gap-2 bg-[#282828] px-3 py-1.5 rounded-lg border border-[#3f3f3f]">
+                <input class="srch bg-transparent border-none text-xs text-white placeholder-gray-500 focus:outline-none w-32 sm:w-40" placeholder="🔍 Buscar cliente..." id="srch-${sv.id}">
+                <select class="csel bg-[#121212] border border-[#3f3f3f] text-[11px] font-medium text-gray-300 rounded px-1 py-0.5 focus:outline-none" id="sel-${sv.id}">
+                  <option value="all">Todos</option>
+                  <option value="act">Activos</option>
+                  <option value="venc">Vencidos</option>
+                </select>
+              </div>
+              <button onclick="openModal('${sv.id}')" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                <i class="fa-solid fa-user-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#1a1a1a] border border-[#282828] rounded-xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#282828]/40 border-b border-[#282828] text-gray-400 text-[10px] font-bold uppercase tracking-wider">
+                    <th class="py-3.5 px-4">Cliente / Info</th>
+                    <th class="py-3.5 px-4 hidden sm:table-cell">Acceso / Cuenta</th>
+                    <th class="py-3.5 px-4">Estado / Días</th>
+                    <th class="py-3.5 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-${sv.id}" class="divide-y divide-[#282828]/60 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        `;
+      });
+
+      main.innerHTML = html;
+
+      const mobContent = document.getElementById('mobile-menu-content');
+      const sideNav = document.querySelector('aside > div').innerHTML;
+      if(mobContent && sideNav) {
+        mobContent.innerHTML = sideNav.replaceAll('onclick="nav', 'onclick="toggleMobileMenu();nav');
+      }
+
+      SVCS.forEach(sv => {
+        document.getElementById(`srch-${sv.id}`)?.addEventListener('input', () => filterSvc(sv.id));
+        document.getElementById(`sel-${sv.id}`)?.addEventListener('change', () => filterSvc(sv.id));
+      });
+    }
+
+    function renderSvc(svcId) {
+      const tbody = document.getElementById(`tbody-${svcId}`);
+      if(!tbody) return;
+
+      const clients = _d[svcId] || [];
+      if(clients.length === 0) {
+        tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-8 text-center text-xs font-medium text-gray-500">
+            <i class="fa-solid fa-folder-open text-2xl block mb-2 text-gray-600"></i> No hay clientes registrados.
+          </td>
+        </tr>`;
+        return;
+      }
+
+      let html = '';
+      clients.forEach((c, idx) => {
+        const dL = daysLeft(c.end);
+        let statusBadge = '';
+        if(dL < 0) statusBadge = `<span class="bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Vencido</span>`;
+        else if(dL <= 5) statusBadge = `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Por Vencer</span>`;
+        else statusBadge = `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Activo</span>`;
+
+        const dLText = dL < 0 ? `Hace ${Math.abs(dL)} días` : `${dL} días restantes`;
+        const dLColor = dL < 0 ? 'text-red-400' : dL <= 5 ? 'text-amber-400' : 'text-emerald-400';
+
+        html += `
+        <tr class="hover:bg-[#282828]/20 transition-colors group" data-idx="${idx}">
+          <td class="py-3 px-4">
+            <div class="font-semibold text-white">${c.name}</div>
+            <div class="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
+              <span>${c.phone}</span>
+              <span class="text-gray-600">•</span>
+              <span class="text-gray-400 font-medium">$${parseInt(c.price).toLocaleString()}</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 hidden sm:table-cell">
+            <div class="text-xs font-medium text-gray-300 max-w-[180px] truncate">${c.aEmail || 'N/A'}</div>
+            <div class="text-[11px] text-gray-500 font-mono mt-0.5">P: ${c.aProf || '-'} | Pin: ${c.aPin || '-'}</div>
+          </td>
+          <td class="py-3 px-4">
+            <div>${statusBadge}</div>
+            <div class="text-[11px] font-medium ${dLColor} mt-1 font-mono">${dLText}</div>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <div class="flex items-center justify-end gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onclick="openModal('${svcId}', ${idx})" class="p-1.5 hover:bg-[#282828] text-blue-400 rounded transition-colors" title="Editar Cliente">
+                <i class="fa-solid fa-pen-to-square text-sm"></i>
+              </button>
+              <button onclick="deleteClient('${svcId}', ${idx})" class="p-1.5 hover:bg-[#282828] text-red-400 rounded transition-colors" title="Eliminar Cliente">
+                <i class="fa-solid fa-trash text-sm"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      });
+
+      tbody.innerHTML = html;
+      filterSvc(svcId);
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById('dash-cards-grid');
+      if(!grid) return;
+
+      let html = '';
+      SVCS.forEach(sv => {
+        const list = _d[sv.id] || [];
+        const activeCount = list.filter(c => daysLeft(c.end) >= 0).length;
+        const total = list.length;
+
+        const bSide = document.getElementById(`badge-${sv.id}`);
+        const bMob = document.getElementById(`badge-mob-${sv.id}`);
+        if(bSide) bSide.innerText = `${activeCount}/${total}`;
+        if(bMob) bMob.innerText = `${activeCount}/${total}`;
+
+        html += `
+        <div onclick="nav('${sv.id}')" class="bg-[#1a1a1a] border border-[#282828] p-4 rounded-xl shadow-lg hover:border-[#3f3f3f] cursor-pointer transition-all hover:-translate-y-0.5 group">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-${sv.c}-500"></span>
+              <h3 class="font-bold text-sm text-gray-200 group-hover:text-white transition-colors">${sv.n}</h3>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-600 group-hover:text-gray-400 transition-colors"></i>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-black text-white font-mono">${activeCount}</span>
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Activos / ${total} Total</span>
+          </div>
+          <div class="w-full bg-[#282828] h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-red-600 h-full transition-all duration-500" style="width: ${total > 0 ? (activeCount / total) * 100 : 0}%"></div>
+          </div>
+        </div>`;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function filterSvc(svcId) {
+      const sVal = document.getElementById(`srch-${svcId}`)?.value.toLowerCase().trim() || '';
+      const filter = document.getElementById(`sel-${svcId}`)?.value || 'all';
+      const rows = document.querySelectorAll(`#tbody-${svcId} > tr`);
+
+      rows.forEach(row => {
+        if(row.cells.length < 2) return;
+        const idx = parseInt(row.getAttribute('data-idx'));
+        const c = _d[svcId][idx];
+        if(!c) return;
+
+        const dL = daysLeft(c.end);
+        const matchesSearch = c.name.toLowerCase().includes(sVal) || c.phone.includes(sVal);
+        
+        let matchesSelect = false;
+        if(filter === 'all') matchesSelect = true;
+        else if(filter === 'act') matchesSelect = dL >= 0;
+        else if(filter === 'venc') matchesSelect = dL < 0;
+
+        if(matchesSearch && matchesSelect) row.classList.remove('hidden');
+        else row.classList.add('hidden');
+      });
+    }
+
+    function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const svc = document.getElementById('form-svc').value;
+
+      const cData = {
+        name: document.getElementById('form-name').value.trim(),
+        phone: document.getElementById('form-phone').value.trim(),
+        start: document.getElementById('form-start').value,
+        end: document.getElementById('form-end').value,
+        aEmail: document.getElementById('form-acc-email').value.trim(),
+        aPass: document.getElementById('form-acc-pass').value.trim(),
+        aProf: document.getElementById('form-acc-profile').value.trim(),
+        aPin: document.getElementById('form-acc-pin').value.trim(),
+        price: document.getElementById('form-price').value,
+        notes: document.getElementById('form-notes').value.trim()
+      };
+
+      if(!_d[svc]) _d[svc] = [];
+
+      if(id === '') {
+        _d[svc].push(cData);
+      } else {
+        _d[svc][parseInt(id)] = cData;
+      }
+
+      setDoc(docRef, _d).then(() => {
+        closeModal();
+        toast(id === '' ? '¡Cliente guardado exitosamente!' : '¡Cliente actualizado con éxito!');
+      }).catch(err => {
+        console.error(err);
+        toast('Error crítico al guardar los datos en la nube', 'error');
+      });
+    }
+
+    function deleteClient(svc, idx) {
+      if(!confirm('¿Estás completamente seguro de eliminar este cliente?')) return;
+      
+      _d[svc].splice(idx, 1);
+      setDoc(docRef, _d).then(() => {
+        toast('Cliente eliminado correctamente.');
+      }).catch(() => {
+        toast('No se pudo eliminar el cliente', 'error');
+      });
+    }
+
+    function nav(target) {
+      _msvc = target;
+      
+      document.querySelectorAll('main > section').forEach(sec => {
+        if(sec.id === `pane-${target}`) sec.classList.remove('hidden');
+        else sec.classList.add('hidden');
+      });
+
+      document.querySelectorAll('aside nav button').forEach(btn => {
+        if(btn.id === `btn-nav-${target}`) {
+          btn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-white bg-red-600 shadow-md";
+        } else {
+          btn.className = "w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-[#282828] transition-all group";
+        }
+      });
+
+      if(target !== 'dashboard') renderSvc(target);
+    }
+
+    function openModal(svc, idx=null) {
+      const m = document.getElementById('modal');
+      const form = document.getElementById('client-form');
+      form.reset();
+
+      document.getElementById('form-svc').value = svc;
+      
+      if(idx === null) {
+        document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-user-plus text-red-500"></i> Agregar Cliente a ${SVCS.find(s=>s.id===svc)?.n}`;
+        document.getElementById('form-id').value = '';
+        const hoy = new Date().toISOString().split('T')[0];
+        document.getElementById('form-start').value = hoy;
+      } else {
+        document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-user-gear text-amber-500"></i> Editar Cliente`;
+        document.getElementById('form-id').value = idx;
+
+        const c = _d[svc][idx];
+        document.getElementById('form-name').value = c.name;
+        document.getElementById('form-phone').value = c.phone;
+        document.getElementById('form-start').value = c.start;
+        document.getElementById('form-end').value = c.end;
+        document.getElementById('form-acc-email').value = c.aEmail || '';
+        document.getElementById('form-acc-pass').value = c.aPass || '';
+        document.getElementById('form-acc-profile').value = c.aProf || '';
+        document.getElementById('form-acc-pin').value = c.aPin || '';
+        document.getElementById('form-price').value = c.price || '';
+        document.getElementById('form-notes').value = c.notes || '';
+      }
+
+      m.classList.remove('opacity-0', 'pointer-events-none');
+      m.firstElementChild.classList.remove('scale-95');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      m.classList.add('opacity-0', 'pointer-events-none');
+      m.firstElementChild.classList.add('scale-95');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const overlay = document.getElementById('mobile-overlay');
+      const icon = document.getElementById('mobile-menu-icon');
+      
+      const isOpen = menu.classList.contains('translate-x-0');
+      if(isOpen) {
+        menu.classList.remove('translate-x-0');
+        menu.classList.add('-translate-x-full');
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        icon.className = "fa-solid fa-bars";
+      } else {
+        menu.classList.remove('-translate-x-full');
+        menu.classList.add('translate-x-0');
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        icon.className = "fa-solid fa-xmark";
+      }
+    }
+
+    window.nav = nav;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.saveClient = saveClient;
+    window.deleteClient = deleteClient;
+    window.toggleMobileMenu = toggleMobileMenu;
+
+    buildPages();
+    updateDate();
+    setInterval(updateDate, 60000);
+
+    onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        _d = docSnap.data();
+      } else {
+        _d = {};
+      }
+      renderDashboard();
+      if(_msvc !== 'dashboard') renderSvc(_msvc);
+    }, (err) => {
+      console.error("Error: ", err);
+      toast("Error al conectar con la base de datos.", "error");
+    });
+
+  </script>
+</body>
+</html>
